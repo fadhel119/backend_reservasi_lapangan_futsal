@@ -2,28 +2,28 @@ const db = require('../config/db');
 
 const LapanganModel = {
   getAll: async () => {
-    const [rows] = await db.query('SELECT * FROM lapangan ORDER BY id_lapangan ASC');
-    return rows;
+    const result = await db.query('SELECT * FROM lapangan ORDER BY id_lapangan ASC');
+    return result.rows;
   },
 
   getActive: async () => {
-    const [rows] = await db.query("SELECT * FROM lapangan WHERE status = 'aktif'");
-    return rows;
+    const result = await db.query("SELECT * FROM lapangan WHERE status = 'aktif'");
+    return result.rows;
   },
 
   findById: async (id_lapangan) => {
-    const [rows] = await db.query('SELECT * FROM lapangan WHERE id_lapangan = ?', [id_lapangan]);
-    return rows[0];
+    const result = await db.query('SELECT * FROM lapangan WHERE id_lapangan = ?', [id_lapangan]);
+    return result.rows[0];
   },
 
   create: async (data) => {
     const { nama_lapangan, jenis_lapangan, deskripsi, harga_per_jam, foto } = data;
-    const [result] = await db.query(
+    const result = await db.query(
       `INSERT INTO lapangan (nama_lapangan, jenis_lapangan, deskripsi, harga_per_jam, foto, status)
-       VALUES (?, ?, ?, ?, ?, 'aktif')`,
+       VALUES (?, ?, ?, ?, ?, 'aktif') RETURNING id_lapangan`,
       [nama_lapangan, jenis_lapangan, deskripsi, harga_per_jam, foto]
     );
-    return result.insertId;
+    return result.rows[0].id_lapangan;
   },
 
   update: async (id_lapangan, data) => {
@@ -44,8 +44,8 @@ const LapanganModel = {
   },
 
   countAll: async () => {
-    const [rows] = await db.query('SELECT COUNT(*) as total FROM lapangan');
-    return rows[0].total;
+    const result = await db.query('SELECT COUNT(*) as total FROM lapangan');
+    return Number(result.rows[0].total);
   },
 };
 

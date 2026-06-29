@@ -1,9 +1,6 @@
-USE futsal_reservasi;
-
--- Admin default (password: admin123, sudah di-hash bcrypt)
--- Ganti hash ini setelah generate sendiri lewat bcryptjs jika perlu
-INSERT INTO user (nama, username, password, role) VALUES
-('Admin Futsal', 'admin', '$2a$10$E3F5z6yqA1kP6lY9G8xQ8.WqgD5z0G1nQ0F1zV1bV9F1zV9F1zV9F', 'admin');
+-- Admin default (username: admin, password: admin123)
+INSERT INTO "user" (nama, username, password, role) VALUES
+('Admin Futsal', 'admin', '$2b$10$7kGdHghpVOteNtZG6OwdCeLnKvA6AmzDupaiOf/9DgHZO0xSZbDNG', 'admin');
 
 -- Data lapangan dummy
 INSERT INTO lapangan (nama_lapangan, jenis_lapangan, deskripsi, harga_per_jam, foto, status) VALUES

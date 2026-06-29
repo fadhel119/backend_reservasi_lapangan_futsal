@@ -29,8 +29,8 @@ const checkBentrok = async (id_lapangan, tanggal, jam_mulai, jam_selesai, id_res
     params.push(id_reservasi_exclude);
   }
 
-  const [rows] = await db.query(query, params);
-  return rows.length > 0; // true = bentrok
+  const result = await db.query(query, params);
+  return result.rows.length > 0; // true = bentrok
 };
 
 module.exports = checkBentrok;

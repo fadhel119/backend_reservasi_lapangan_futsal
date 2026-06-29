@@ -1,24 +1,27 @@
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 require('dotenv').config();
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }, // diperlukan untuk koneksi ke Supabase
 });
 
 // Tes koneksi saat server start
-pool.getConnection()
-  .then((conn) => {
-    console.log('✅ Database terkoneksi ke MySQL');
-    conn.release();
+pool.connect()
+  .then((client) => {
+    console.log('✅ Database terkoneksi ke PostgreSQL (Supabase)');
+    client.release();
   })
   .catch((err) => {
     console.error('❌ Gagal koneksi database:', err.message);
   });
 
-module.exports = pool;
+// Wrapper supaya gaya pemanggilan tetap mirip mysql2 (db.query(...))
+// Otomatis convert placeholder '?' menjadi $1, $2, dst
+const query = (text, params = []) => {
+  let i = 0;
+  const pgText = text.replace(/\?/g, () => `$${++i}`);
+  return pool.query(pgText, params);
+};
+
+module.exports = { query, pool };

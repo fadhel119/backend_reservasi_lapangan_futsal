@@ -2,32 +2,32 @@ const db = require('../config/db');
 
 const PembayaranModel = {
   create: async (id_reservasi, bukti_bayar, metode_bayar = 'transfer') => {
-    const [result] = await db.query(
+    const result = await db.query(
       `INSERT INTO pembayaran (id_reservasi, bukti_bayar, metode_bayar, status_verifikasi)
-       VALUES (?, ?, ?, 'menunggu')`,
+       VALUES (?, ?, ?, 'menunggu') RETURNING id_pembayaran`,
       [id_reservasi, bukti_bayar, metode_bayar]
     );
-    return result.insertId;
+    return result.rows[0].id_pembayaran;
   },
 
   findByReservasi: async (id_reservasi) => {
-    const [rows] = await db.query('SELECT * FROM pembayaran WHERE id_reservasi = ?', [id_reservasi]);
-    return rows[0];
+    const result = await db.query('SELECT * FROM pembayaran WHERE id_reservasi = ?', [id_reservasi]);
+    return result.rows[0];
   },
 
   findById: async (id_pembayaran) => {
-    const [rows] = await db.query(
+    const result = await db.query(
       `SELECT pb.*, r.id_pelanggan, r.total_bayar
        FROM pembayaran pb
        JOIN reservasi r ON pb.id_reservasi = r.id_reservasi
        WHERE pb.id_pembayaran = ?`,
       [id_pembayaran]
     );
-    return rows[0];
+    return result.rows[0];
   },
 
   getAllPending: async () => {
-    const [rows] = await db.query(
+    const result = await db.query(
       `SELECT pb.*, r.tanggal, r.jam_mulai, r.jam_selesai, r.total_bayar,
               p.nama AS nama_pelanggan, l.nama_lapangan
        FROM pembayaran pb
@@ -37,7 +37,7 @@ const PembayaranModel = {
        WHERE pb.status_verifikasi = 'menunggu'
        ORDER BY pb.tanggal_bayar ASC`
     );
-    return rows;
+    return result.rows;
   },
 
   updateBukti: async (id_pembayaran, bukti_bayar) => {

@@ -7,13 +7,12 @@ const PelangganModel = {
   },
 
   findById: async (id_pelanggan) => {
-    const [rows] = await db.query(
-      'SELECT id_pelanggan, nama, alamat, no_hp, email FROM pelanggan WHERE id_pelanggan = ?',
-      [id_pelanggan]
-    );
-    return rows[0];
-  },
-
+  const [rows] = await db.query(
+    'SELECT id_pelanggan, nama, alamat, no_hp, email, created_at FROM pelanggan WHERE id_pelanggan = ?',
+    [id_pelanggan]
+  );
+  return rows[0];
+},
   create: async (nama, alamat, no_hp, email, hashedPassword) => {
     const [result] = await db.query(
       'INSERT INTO pelanggan (nama, alamat, no_hp, email, password) VALUES (?, ?, ?, ?, ?)',
